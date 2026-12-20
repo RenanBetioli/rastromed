@@ -10,13 +10,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import sqlite3
 import time
 from pathlib import Path
 from wsgiref.simple_server import make_server
 
-from . import report, service, store
+from . import harness, report, service, store
 from .model import MAX_SEED, TEMPLATES, require_int
 from .synthetic import generate
 
@@ -27,10 +28,40 @@ STATIC = {
     "/app.js": ("app.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
 }
+HARNESS_DIST = ROOT / "harness-dist"
+HARNESS_MIME = {
+    ".js": "text/javascript", ".css": "text/css", ".html": "text/html",
+    ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
+    ".woff2": "font/woff2", ".woff": "font/woff", ".ico": "image/x-icon",
+    ".json": "application/json",
+}
 MAX_BODY = 16_384
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
        "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+HARNESS_CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+               "font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+               "base-uri 'none'; form-action 'none'")
 REPORT_FORMATS = {"md": "md", "markdown": "md", "json": "json"}
+HARNESS_ASSET_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
+
+
+def _harness_file(path: str) -> Path | None:
+    """Resolve /harness/<path> inside harness-dist only, or None."""
+    if path in ("/harness", "/harness/"):
+        rel = "index.html"
+    elif path.startswith("/harness/"):
+        rel = path[len("/harness/"):]
+        if not HARNESS_ASSET_RE.fullmatch(rel) or ".." in rel.split("/"):
+            return None
+    else:
+        return None
+    base = HARNESS_DIST.resolve()
+    candidate = (base / rel).resolve()
+    if candidate != base and base not in candidate.parents:
+        return None
+    if not candidate.is_file() or candidate.suffix.lower() not in HARNESS_MIME:
+        return None
+    return candidate
 
 
 class BodyTooLarge(Exception):
@@ -49,7 +80,8 @@ def _scenario_summary(scenario_id: int, scenario) -> dict:
 def create_app(db: sqlite3.Connection, token: str, host: str = HOST):
     origin = "http://" + host
 
-    def respond(start_response, status, data, content_type="application/json; charset=utf-8"):
+    def respond(start_response, status, data, content_type="application/json; charset=utf-8",
+                csp=CSP, extra_headers=()):
         body = data if isinstance(data, bytes) else json.dumps(
             data, ensure_ascii=False).encode("utf-8")
         headers = [
@@ -57,12 +89,13 @@ def create_app(db: sqlite3.Connection, token: str, host: str = HOST):
             ("Content-Length", str(len(body))),
             ("Cache-Control", "no-store"),
             ("X-Content-Type-Options", "nosniff"),
-            ("Content-Security-Policy", CSP),
+            ("Content-Security-Policy", csp),
             ("X-Frame-Options", "DENY"),
             ("Referrer-Policy", "no-referrer"),
             ("Cross-Origin-Opener-Policy", "same-origin"),
             ("Cross-Origin-Resource-Policy", "same-origin"),
         ]
+        headers.extend(extra_headers)
         start_response(status, headers)
         return [body]
 
@@ -145,6 +178,15 @@ def create_app(db: sqlite3.Connection, token: str, host: str = HOST):
                 content = report.to_markdown(run)
             return {"format": extension, "filename": "rastromed-run-%d.%s" % (run_id, extension),
                     "content": content}
+        if path == "/api/harness/run":
+            if keys - {"policies", "params"} or "policies" not in keys:
+                raise ValueError("policies required; optional params")
+            policies = harness.validate_policies(data["policies"])
+            overrides = data.get("params", {})
+            if not isinstance(overrides, dict):
+                raise ValueError("params must be an object")
+            params = harness.params_from_overrides(overrides)
+            return {"report": harness.run_harness(policies=policies, params=params)}
         raise KeyError("unknown endpoint")
 
     def application(env, start_response):
@@ -152,6 +194,19 @@ def create_app(db: sqlite3.Connection, token: str, host: str = HOST):
             return respond(start_response, "403 Forbidden", {"error": "invalid host"})
         path = env.get("PATH_INFO", "")
         method = env.get("REQUEST_METHOD", "")
+        if method == "GET" and path == "/harness":
+            return respond(start_response, "301 Moved Permanently", {"error": "use /harness/"},
+                           extra_headers=[("Location", "/harness/")])
+        if method == "GET" and (path == "/harness/" or path.startswith("/harness/")):
+            asset = _harness_file(path)
+            if asset is None:
+                return respond(start_response, "404 Not Found", {"error": "not found"})
+            body = asset.read_bytes()
+            if asset.name == "index.html":
+                body = body.replace(b"__TOKEN__", token.encode("ascii"))
+            mime = HARNESS_MIME[asset.suffix.lower()]
+            return respond(start_response, "200 OK", body, mime + "; charset=utf-8",
+                           csp=HARNESS_CSP)
         if method == "GET" and path in STATIC:
             name, mime = STATIC[path]
             body = (ROOT / name).read_bytes()

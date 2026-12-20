@@ -27,6 +27,7 @@ features -> risk -> paths -> policy -> simulate
 - `store` is the only module that touches SQLite. `server` is the only module that touches HTTP.
 - `report` only formats a run dictionary. `benchmark` calls the same pure pipeline the service uses.
 - `rastromed.benchmark` is also exposed as `benchmark.py` at the repository root, and the CLI wraps it.
+- `harness` reuses the pure pipeline (`features`, `risk`, `paths`, `policy`, `simulate`): every policy gets the same prepared trace and runs through the same simulator on the seeded suite. `harness-ui/` is a React 19 + Astryx client built into `harness-dist/`; `server` serves it at `/harness/` and exposes `POST /api/harness/run`.
 
 ## Data model (`model.py`)
 

@@ -8,7 +8,7 @@ It is not a production security certification.
 
 | Boundary | Untrusted side | Trusted side | Controls |
 | --- | --- | --- | --- |
-| Browser → local HTTP server | Any web page or process able to reach `127.0.0.1:8767`, and any HTML/JS loaded from a hostile origin | `rastromed.server.create_app` | Exact `Host` check on every request; exact `Origin` plus a per-process random token (`X-Rastromed-Token`, constant-time compare) on every POST; only three static files are served; JSON content type and a 16 KB body limit; generic error bodies |
+| Browser → local HTTP server | Any web page or process able to reach `127.0.0.1:8767`, and any HTML/JS loaded from a hostile origin | `rastromed.server.create_app` | Exact `Host` check on every request; exact `Origin` plus a per-process random token (`X-Rastromed-Token`, constant-time compare) on every POST; the root explorer serves three fixed files, and `/harness/` serves only files inside `harness-dist/`; JSON content type and a 16 KB body limit; generic error bodies |
 | HTTP request → application logic | Request bodies, IDs, template names, seeds, formats | `dispatch` in `server.py` and the service layer | Body must be a JSON object with an allow-listed key set; IDs must be true integers in range; template must be one of five constants; seed 0..2³¹−1; format one of `md`/`markdown`/`json`; no request value is used as a path, URL, SQL fragment or format string with attacker-controlled placeholders |
 | Persisted scenario → analyzer | Rows stored in SQLite (including any row inserted by another local process) | `store.get_scenario` → `Scenario.from_dict` | Payload is re-parsed as JSON and reconstructed through the validating dataclasses: key sets, types, regex identifiers, count limits, numeric ranges, cross-references and ground-truth invariants; checksum recomputed and compared |
 | Ground truth → analysis | Label data (`GroundTruth`) | Features, risk, paths, policy | Analysis functions receive only `Observable` (no truth attribute); truth is used solely inside `simulate.run_simulation` for the acceptance probability, and results never include truth fields |
@@ -27,9 +27,20 @@ It is not a production security certification.
 - Request bodies: `Content-Length` required and positive; `> 16384` bytes → 413 before reading;
   content type must be `application/json`; the body is read with the declared length and must arrive
   completely; `json.loads` must produce a dict; non-objects, invalid JSON and non-UTF-8 → 400.
-- The dispatch table has six endpoints. Unknown paths and non-GET static requests → 404; all API
+- The dispatch table has seven endpoints. Unknown paths and non-GET static requests → 404; all API
   actions are POST-only. There is no endpoint that accepts a filename, URL, SQL, template text or
   executable expression. Report filenames are built from an integer run id and a fixed extension.
+- `POST /api/harness/run` accepts only `policies` (1–5 allow-listed names from five constants, no
+  duplicates) and optional `params` (a flat object with the eight editable integer thresholds,
+  each checked for true-integer type and range; unknown keys and `tx_monitor_min_score >
+  tx_notify_min_score` rejected). No policy code, expression or file path is taken from the request;
+  the harness imports the same in-process modules as the CLI and runs the 16 fixed seeded cases.
+- `/harness` redirects (301) to `/harness/`. `/harness/` and `/harness/<asset>` resolve only inside
+  `harness-dist/`: the relative path must match `^[A-Za-z0-9][A-Za-z0-9._/-]*$`, contain no `..`
+  segment, resolve inside the directory, be a regular file and carry an allow-listed extension
+  (`.js`, `.css`, `.html`, `.svg`, `.png`, `.jpg`, `.woff2`, `.woff`, `.ico`, `.json`). Anything else
+  is 404 before any file read. The page HTML gets the per-process token injected into its
+  `<meta name="rastromed-token">` exactly like the explorer; built asset files never contain it.
 - Responses carry `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`,
   `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive CSP (below),
   `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-origin`.
@@ -45,7 +56,9 @@ It is not a production security certification.
 **UI (`index.html`, `app.js`, `style.css`)**
 
 - CSP: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self';
-  frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. No `unsafe-inline`, no `unsafe-eval`.
+  frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. The harness page uses the same policy
+  with `img-src 'self' data:` and `font-src 'self' data:` for bundled icons/fonts; it still forbids
+  inline script and inline style and has no `unsafe-eval`. No `unsafe-inline`, no `unsafe-eval`.
 - No inline scripts, inline event handlers, inline `style` attributes or `<style>` blocks. All event
   listeners are attached in `app.js`.
 - All dynamic text — scenario names, account IDs, PSP names, reason codes, messages, amounts — is

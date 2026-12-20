@@ -14,11 +14,12 @@ one limited to the funds actually blocked, with the outstanding amount updated a
 Every decision is an **automatic, deterministic, explainable policy outcome**. There is no approval
 queue, no consent step and no human review anywhere in the flow.
 
-Python 3.13 standard library only (`sqlite3`, `wsgiref`, `dataclasses`, …), no package install, no
-Docker, no network, no LLM/API call, no real data. Everything is synthetic and reproducible from a
-seed.
+Python 3.13 standard library only (`sqlite3`, `wsgiref`, `dataclasses`, …), no package install needed
+to run the core, no Docker, no network, no LLM/API call, no real data. Everything is synthetic and
+reproducible from a seed. The optional policy harness page (`/harness/`) ships prebuilt React 19 +
+Astryx assets in `harness-dist/`; Node is only needed to rebuild `harness-ui/`.
 
-[Português](README.pt-BR.md) · [Architecture](docs/ARCHITECTURE.md) · [Security boundary](docs/SECURITY.md) · [Domain notes](docs/MED2_0.md) · [Evaluation](evaluation/README.md)
+[Português](README.pt-BR.md) · [Architecture](docs/ARCHITECTURE.md) · [Security boundary](docs/SECURITY.md) · [Domain notes](docs/MED2_0.md) · [Evaluation](evaluation/README.md) · [Harness](docs/HARNESS.md)
 
 ## What it does
 
@@ -33,9 +34,10 @@ seed.
 | NI simulation | Receiving-PSP acceptance is simulated per process with a per-`(seed, tx)` RNG (0.9 for true fraud accounts, 0.05 otherwise); accepted NIs block the requested amount and flag the receiver in DICT, refused NIs release nothing |
 | Sequential refunds | First request always to the root receiver; later requests follow selected-path priority; only continuous chains of accepted NIs are refundable; each refund is capped by blocked funds and by the contested amount still outstanding |
 | Persistence | SQLite: scenarios, immutable runs, decisions and an append-only hash-chained event log; SQLite triggers abort updates/deletes; DB 0600 inside a 0700 directory |
-| Interfaces | CLI (`python3.13 -m rastromed …`), local WSGI API + single-page UI on `127.0.0.1:8767`, JSON/Markdown report export |
-| Evaluation | 16 seeded synthetic cases compared with a MED 1.0-style baseline (root receiver only) and a label-aware top-K greedy oracle; results in `evaluation/results.json` |
-| Tests | 106 `unittest` tests, run in a read-only, network-less `bwrap` sandbox with resource limits |
+| Interfaces | CLI (`python3.13 -m rastromed …`), local WSGI API + explorer UI on `127.0.0.1:8767`, policy harness page at `/harness/`, JSON/Markdown report export |
+| Evaluation | 16 seeded synthetic cases compared with a MED 1.0-style baseline (root receiver only), risk/saldo heuristics and a label-aware top-K greedy oracle; results in `evaluation/results.json` and `evaluation/harness.json` |
+| Harness | `harness` CLI subcommand + `POST /api/harness/run` + `/harness/` page: pick policies, adjust RastroMED thresholds and compare on the same simulator (see [docs/HARNESS.md](docs/HARNESS.md)) |
+| Tests | 122 `unittest` tests, run in a read-only, network-less `bwrap` sandbox with resource limits |
 
 ## The flow
 
@@ -82,7 +84,9 @@ button for approval, rejection or consent — the policy module is the only deci
 | `rastromed/report.py` | JSON and Markdown export |
 | `rastromed/server.py` | Loopback WSGI app: static UI, token-protected JSON POST API |
 | `rastromed/benchmark.py` | Baseline, oracle and metrics |
-| `rastromed/__main__.py` | CLI (`generate`, `analyze`, `show`, `report`, `benchmark`, `serve`) |
+| `rastromed/harness.py` | Policy comparison harness (allow-listed policies, report, validation) |
+| `rastromed/__main__.py` | CLI (`generate`, `analyze`, `show`, `report`, `benchmark`, `harness`, `serve`) |
+| `harness-ui/` + `harness-dist/` | Prebuilt React 19 + Astryx harness page served at `/harness/` |
 
 Details, invariants and the weight tables are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -102,15 +106,21 @@ python3.13 -m rastromed show --run 1
 python3.13 -m rastromed report --run 1 --format md
 python3.13 -m rastromed report --run 1 --format json --out /tmp/run-1.json
 python3.13 -m rastromed benchmark --output evaluation/results.json
+python3.13 -m rastromed harness run
+python3.13 -m rastromed harness run --policies rastromed,first_receiver,risk_only,greedy,oracle_topk
 ```
 
 The database defaults to `.local/rastromed.sqlite3` (0600 inside a 0700 directory); override with
 `--db path` or `RASTROMED_DB`. The server generates a fresh random token per process and injects it
 into the page; API calls need `X-Rastromed-Token`, the exact `Origin` and the exact `Host`.
 
-The UI lets you pick a template and seed, run the analysis, inspect the case decision and its
-reasons, the metric cards, an expandable risk table, the path ranking, the NI and refund tables, a
-client-side SVG graph, and the event timeline. Past runs can be reloaded.
+The UI at `/` lets you pick a template and seed, run the analysis, inspect the case decision and
+its reasons, the metric cards, an expandable risk table, the path ranking, the NI and refund
+tables, a client-side SVG graph, and the event timeline. Past runs can be reloaded.
+
+The policy harness lives at `http://127.0.0.1:8767/harness/` (source in `harness-ui/`, built into
+`harness-dist/`): pick policies, move RastroMED thresholds, run the comparison and inspect the
+ranking, per-template bars and per-case detail. See [docs/HARNESS.md](docs/HARNESS.md).
 
 ## Benchmark results
 
@@ -134,11 +144,39 @@ real-world accuracy. The oracle is a greedy heuristic with the same budget rules
 `rastromed` is slightly above it on `pulverization` because the two strategies select different
 path sets under the same budget and simulated acceptance is random.
 
+## Policy harness
+
+`harness.py` compares recovery policies on the same 16-case synthetic suite, passing the same
+pre-computed trace, risk table and path ranking to every policy and simulating with the same rules.
+Run on 2026-12-20 (`evaluation/harness.json`):
+
+| Policy | Kind | Mean recovery | Pooled recovery | Flagged precision | Flagged recall | Mean NIs |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `rastromed` | policy | 61.37% | 56.07% | 1.0000 | 0.7067 | 9.06 |
+| `risk_only` | heuristic | 60.14% | 54.10% | 1.0000 | 0.7517 | 9.94 |
+| `greedy` | heuristic | 52.14% | 42.48% | 0.9911 | 0.7267 | 11.00 |
+| `first_receiver` | baseline | 9.65% | 10.31% | 1.0000 | 0.1075 | 1.00 |
+| `oracle_topk` | oracle (not deployable) | 61.79% | 56.31% | 1.0000 | 0.7120 | 9.06 |
+
+The root NI is always issued and `max_transactions` caps additional NIs beyond the root for every
+policy, so the comparison is budget-neutral. `oracle_topk` sees the true labels but still follows
+the same budget and refund rules: it is a label-aware reference, **not a strict upper bound** (it
+scores below RastroMED on `pulverization`). Try it with:
+
+```sh
+python3.13 -m rastromed harness run --policies rastromed,first_receiver,risk_only,greedy,oracle_topk
+python3.13 -m rastromed harness run --cases /path/to/holdout.json --suite my-holdout
+```
+
+Keep any holdout case file outside the repository. Full policy definitions, HTTP API
+(`POST /api/harness/run`), UI controls, determinism notes and limits are in
+[docs/HARNESS.md](docs/HARNESS.md).
+
 ## Tests and sandbox
 
 ```sh
 sh tools/check.sh tools/sandbox_probe.py                                   # preflight
-sh tools/check.sh -m unittest discover -s tests -t .                       # 106 tests
+sh tools/check.sh -m unittest discover -s tests -t .                       # 122 tests
 sh tools/check.sh benchmark.py --output - > evaluation/results.json        # benchmark
 ```
 
@@ -146,8 +184,9 @@ sh tools/check.sh benchmark.py --output - > evaluation/results.json        # ben
 `.local`, no host home, clean environment, resource limits (`prlimit`) and loopback-only networking.
 The probe asserts read-only mounts, hidden host home, clean env, rlimits, no network and tmpfs quota
 before any test runs. The test suite covers model validation, the generator, tracing, features, risk,
-paths, policy, simulation, persistence triggers, service, reports, CLI, WSGI boundaries and UI static
-checks. A test-first cycle is documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#a-test-first-cycle).
+paths, policy, simulation, persistence triggers, service, reports, CLI, the policy harness,
+WSGI boundaries (including `/api/harness/run` and `/harness/` asset serving with traversal
+rejection) and UI static checks. A test-first cycle is documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#a-test-first-cycle).
 
 ## Security
 
@@ -155,7 +194,9 @@ Local-only, single-user threat model: exact `Host`/`Origin`/per-process token on
 body limit, strict JSON object input with allow-listed keys, no dynamic code, no filesystem or
 network access driven by requests, parameterized SQL, 0600 SQLite with immutability triggers,
 hash-chained events, CSP `default-src 'self'` with no inline script or style, and UI rendering via
-`textContent`/`createElementNS` only. Full trust boundaries, hostile-input table and limitations:
+`textContent`/`createElementNS` only. The harness endpoint only accepts allow-listed policy names
+and bounded integer overrides; `/harness/` serves static files from `harness-dist/` only, rejecting
+`..` segments and unknown extensions. Full trust boundaries, hostile-input table and limitations:
 [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Limits and honest notes
@@ -173,7 +214,9 @@ hash-chained events, CSP `default-src 'self'` with no inline script or style, an
 - **Local single-user server.** `wsgiref` single-threaded, loopback only, token per process; not
   hardened or intended for exposure.
 - Deliberately skipped: real integrations, authentication/multi-user, Docker, background jobs,
-  external fonts/libraries, trainable models, any human approval workflow.
+  trainable models, any human approval workflow. The Python runtime uses the standard library only;
+  the optional `/harness/` page ships prebuilt React 19 + Astryx assets (fonts and CSS bundled in
+  `harness-dist/`), and Node is only needed to rebuild `harness-ui/`.
 
 ## License
 

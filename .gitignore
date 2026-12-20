@@ -1,3 +1,5 @@
 .local/
 __pycache__/
 *.pyc
+harness-ui/node_modules/
+harness-ui/.vite/

@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import report, service, store
+from . import report, service, store, harness
 from .model import MAX_SEED, TEMPLATES, Params, money, pct, require_int
 from .synthetic import generate
 
@@ -162,6 +162,21 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("serve", help="start the local web UI on 127.0.0.1:8767")
     p.set_defaults(func=_cmd_serve)
+
+    p = sub.add_parser("harness", help="compare recovery policies on the synthetic suite")
+    hsub = p.add_subparsers(dest="harness_action", required=True)
+    hp = hsub.add_parser("list", help="list built-in policies")
+    hp.set_defaults(func=_cmd_harness)
+    hp = hsub.add_parser("run", help="run policies and write a JSON report")
+    hp.add_argument("--policies", default=",".join(harness.DEFAULT_POLICIES),
+                    help="comma list: " + ", ".join(harness.POLICY_ORDER))
+    hp.add_argument("--cases", default=None, help="cases JSON (default: bench-v1)")
+    hp.add_argument("--suite", default=None, help="label for the suite in the report")
+    hp.add_argument("--output", default=str(ROOT / "evaluation" / "harness.json"))
+    for param in harness.EDITABLE_PARAMS:
+        hp.add_argument("--" + param.replace("_", "-"), dest=param, type=int, default=None)
+    hp.add_argument("--json", action="store_true", help="print the full report JSON")
+    hp.set_defaults(func=_cmd_harness)
     return parser
 
 
@@ -176,6 +191,29 @@ def _cmd_serve(args) -> int:
     from . import server
 
     server.main()
+    return 0
+
+
+def _cmd_harness(args) -> int:
+    if args.harness_action == "list":
+        _print_json(harness.list_policies())
+        return 0
+    policies = [item.strip() for item in args.policies.split(",") if item.strip()]
+    overrides = {key: getattr(args, key) for key in harness.EDITABLE_PARAMS
+                 if getattr(args, key, None) is not None}
+    params = harness.params_from_overrides(overrides)
+    cases = None
+    if args.cases:
+        from .benchmark import load_cases
+
+        cases = load_cases(args.cases)
+    report_data = harness.run_harness(policies, cases, params, args.suite)
+    if args.json:
+        print(json.dumps(report_data, indent=2, sort_keys=True, ensure_ascii=False))
+    else:
+        harness.write_report(report_data, args.output)
+        print(harness.format_summary(report_data))
+        print("wrote %s" % args.output)
     return 0
 
 

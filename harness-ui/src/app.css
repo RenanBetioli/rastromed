@@ -1,0 +1,48 @@
+/* Page-level composition on top of the generated Astryx "rastromed" theme.
+   Colours, spacing and radii come from theme tokens; nothing here re-themes a
+   component (that lives in src/themes/rastromed/rastromedTheme.ts). */
+
+.page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: var(--spacing-8) var(--spacing-6) var(--spacing-10);
+  box-sizing: border-box;
+}
+
+.eyebrow {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lead {
+  max-width: 62ch;
+}
+
+.hero-side {
+  max-width: 100%;
+}
+
+.kpi-value {
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.bar-cell {
+  min-width: var(--spacing-10);
+}
+
+.foot {
+  max-width: 82ch;
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: var(--spacing-5) var(--spacing-4) var(--spacing-8);
+  }
+}

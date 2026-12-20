@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 
@@ -259,6 +260,66 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(status, "400 Bad Request", bad)
         status, _, _ = self.post_json("/api/report", {"run_id": 999, "format": "md"})
         self.assertEqual(status, "404 Not Found")
+
+
+
+    # -- harness ----------------------------------------------------------
+    def test_harness_run_endpoint(self):
+        status, _, payload = self.post_json(
+            "/api/harness/run",
+            {"policies": ["rastromed", "first_receiver"], "params": {"max_transactions": 3}})
+        self.assertEqual(status, "200 OK")
+        report = payload["report"]
+        self.assertEqual(report["meta"]["harness"], "rastromed-harness")
+        self.assertEqual(report["meta"]["bench"], "bench-v1")
+        self.assertEqual(report["suite"]["cases"], 16)
+        self.assertEqual(report["meta"]["params"]["max_transactions"], 3)
+        self.assertEqual([row["policy"] for row in report["meta"]["policies"]],
+                         ["rastromed", "first_receiver"])
+        self.assertIn("chain", report["by_template"])
+        self.assertEqual(len(report["cases"]), 16)
+        for bad in ({}, {"policies": []}, {"policies": ["nope"]},
+                    {"policies": ["rastromed"], "x": 1},
+                    {"policies": ["rastromed"], "params": {"max_transactions": 0}},
+                    {"policies": ["rastromed"], "params": {"max_transactions": True}},
+                    {"policies": ["rastromed"], "params": {"nope": 1}},
+                    {"policies": ["rastromed"], "params": []}):
+            status, _, _ = self.post_json("/api/harness/run", bad)
+            self.assertEqual(status, "400 Bad Request", bad)
+        status, _, _ = self.call(path="/api/harness/run", data={"policies": ["rastromed"]},
+                                 method="GET", origin=None, token=None)
+        self.assertEqual(status, "404 Not Found")
+
+    def test_harness_static_assets_and_traversal(self):
+        if not server.HARNESS_DIST.exists():
+            self.skipTest("harness-dist is not built")
+        status, headers, payload = self.call(path="/harness/", method="GET", origin=None, token=None)
+        self.assertEqual(status, "200 OK")
+        self.assertTrue(headers["Content-Type"].startswith("text/html"))
+        self.assertIn("default-src 'self'", headers["Content-Security-Policy"])
+        self.assertIn(self.token.encode(), payload)
+        self.assertNotIn(b"__TOKEN__", payload)
+        for pattern, mime in ((rb'src="\./(assets/[^"]+\.js)"', "text/javascript"),
+                              (rb'href="\./(assets/[^"]+\.css)"', "text/css")):
+            match = re.search(pattern, payload)
+            self.assertIsNotNone(match, pattern)
+            asset = match.group(1).decode("ascii")
+            status, headers, body = self.call(path="/harness/" + asset, method="GET",
+                                              origin=None, token=None)
+            self.assertEqual(status, "200 OK", asset)
+            self.assertTrue(headers["Content-Type"].startswith(mime), asset)
+            self.assertNotIn(self.token.encode(), body)
+        status, headers, _ = self.call(path="/harness", method="GET", origin=None, token=None)
+        self.assertEqual(status, "301 Moved Permanently")
+        self.assertEqual(headers["Location"], "/harness/")
+        for bad in ("/harness/../server.py", "/harness/%2e%2e/server.py",
+                    "/harness/assets/../index.html", "/harness/nope.js",
+                    "/harness/README.md", "/harness/assets/"):
+            status, _, _ = self.call(path=bad, method="GET", origin=None, token=None)
+            self.assertEqual(status, "404 Not Found", bad)
+        status, _, _ = self.call(path="/harness/", method="GET", origin=None, token=None,
+                                 host="evil.example")
+        self.assertEqual(status, "403 Forbidden")
 
 
 if __name__ == "__main__":

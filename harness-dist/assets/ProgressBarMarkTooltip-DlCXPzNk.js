@@ -1,0 +1,1 @@
+import{Ar as e,b as t,ui as n,v as r}from"./index-Csyr8Z0Z.js";function i({content:e,children:t}){return a.jsx(r,{content:e,placement:`above`,focusTrigger:`always`,children:t})}var a;n((()=>{t(),a=e()}))();export{i as default};

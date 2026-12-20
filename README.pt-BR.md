@@ -14,11 +14,12 @@ cada uma limitada aos fundos efetivamente bloqueados e ao valor contestado ainda
 **Todas as decisões são automáticas, determinísticas e explicáveis**: nenhuma etapa de aprovação,
 consentimento ou revisão humana existe no código, na API, na CLI ou na UI.
 
-Python 3.13 apenas com biblioteca padrão, SQLite, servidor WSGI local, sem rede, sem instalação de
-pacotes, sem Docker, sem LLM/API e sem dados reais. Os cenários são sintéticos e reproduzíveis por
-seed.
+Python 3.13 apenas com biblioteca padrão, SQLite, servidor WSGI local, sem rede, sem Docker, sem
+LLM/API e sem dados reais. Os cenários são sintéticos e reproduzíveis por seed. O núcleo Python não
+tem dependências; a página opcional do harness (`/harness/`) embarca assets pré-construídos de
+React 19 + Astryx em `harness-dist/` (Node só é necessário para reconstruir `harness-ui/`).
 
-[English](README.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Segurança](docs/SECURITY.md) · [Domínio MED 2.0](docs/MED2_0.md) · [Avaliação](evaluation/README.md)
+[English](README.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Segurança](docs/SECURITY.md) · [Domínio MED 2.0](docs/MED2_0.md) · [Avaliação](evaluation/README.md) · [Harness](docs/HARNESS.md)
 
 ## O que faz
 
@@ -45,7 +46,10 @@ seed.
 - **Interfaces**: CLI, API/UI local em `http://127.0.0.1:8767` e exportação JSON/Markdown.
 - **Avaliação**: 16 casos sintéticos com seeds fixos, comparados a um baseline estilo MED 1.0 (só o
   1º recebedor) e a um oráculo guloso top-K com rótulos verdadeiros.
-- **Testes**: 106 testes `unittest`, executados em sandbox `bwrap` sem rede e com raiz somente
+- **Harness de políticas**: compara RastroMED, baseline MED 1.0, heurísticas de score e saldo e um
+  oráculo com rótulos (mesmo orçamento de NIs/top-k), pela CLI `harness`, pela API e pela página
+  `/harness/` (React + Astryx). Veja [docs/HARNESS.md](docs/HARNESS.md).
+- **Testes**: 122 testes `unittest`, executados em sandbox `bwrap` sem rede e com raiz somente
   leitura.
 
 ## Como rodar
@@ -55,6 +59,8 @@ python3.13 -m rastromed serve                       # UI + API em http://127.0.0
 python3.13 -m rastromed analyze --template mixed --seed 7
 python3.13 -m rastromed analyze --template fanout --seed 11 --json
 python3.13 -m rastromed report --run 1 --format md
+python3.13 -m rastromed harness run                  # http://127.0.0.1:8767/harness/ na UI
+python3.13 -m rastromed harness run --policies rastromed,first_receiver,risk_only,greedy,oracle_topk
 ```
 
 ```sh
@@ -73,6 +79,23 @@ sh tools/check.sh benchmark.py --output - > evaluation/results.json
 
 Números detalhados, método e ressalvas em [evaluation/README.md](evaluation/README.md).
 
+## Harness de políticas (bench-v1, 16 casos sintéticos)
+
+| Política | Tipo | Recuperação média | Pooled | Precisão | Recall | NIs médias |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `rastromed` | política | 61,37% | 56,07% | 1,0000 | 0,7067 | 9,06 |
+| `risk_only` | heurística | 60,14% | 54,10% | 1,0000 | 0,7517 | 9,94 |
+| `greedy` | heurística | 52,14% | 42,48% | 0,9911 | 0,7267 | 11,00 |
+| `first_receiver` | baseline | 9,65% | 10,31% | 1,0000 | 0,1075 | 1,00 |
+| `oracle_topk` | oráculo (não implantável) | 61,79% | 56,31% | 1,0000 | 0,7120 | 9,06 |
+
+A NI raiz é sempre emitida e `max_transactions` limita NIs **adicionais** para todas as políticas.
+O oráculo vê os rótulos, mas joga com o mesmo orçamento e as mesmas regras de devolução: é uma
+referência, **não um teto estrito** (fica abaixo do RastroMED em `pulverization`). Guarde qualquer
+holdout fora do repositório (`--cases /caminho/holdout.json --suite meu-holdout`). Definições, API
+`POST /api/harness/run`, UI em `/harness/`, determinismo e limites em
+[docs/HARNESS.md](docs/HARNESS.md).
+
 ## Limites
 
 - Não é um sistema antifraude real: não acessa Pix, DICT, Banco Central ou PSPs, não usa dados reais
@@ -84,7 +107,9 @@ Números detalhados, método e ressalvas em [evaluation/README.md](evaluation/RE
 - O aceite das NIs é simulado (0,9/0,05), não é um modelo calibrado.
 - Servidor local single-user, single-thread, somente loopback; não deve ser exposto.
 - Deliberadamente fora do escopo: integrações reais, autenticação/multiusuário, Docker, modelos
-  treináveis e qualquer fluxo de aprovação humana.
+  treináveis e qualquer fluxo de aprovação humana. O núcleo Python não tem dependências; a página
+  opcional `/harness/` usa assets pré-construídos (React 19 + Astryx, fontes e CSS locais em
+  `harness-dist/`) e só precisa de Node para ser reconstruída.
 
 ## Licença
 
