@@ -1,0 +1,851 @@
+{
+  "by_template": {
+    "chain": {
+      "cases": 3,
+      "med1_baseline": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.216667,
+        "mean_recovery_fraction": 0.111327
+      },
+      "oracle_topk": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.933333,
+        "mean_recovery_fraction": 0.696867
+      },
+      "rastromed": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.933333,
+        "mean_recovery_fraction": 0.696867
+      }
+    },
+    "fanout": {
+      "cases": 3,
+      "med1_baseline": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.093939,
+        "mean_recovery_fraction": 0.098431
+      },
+      "oracle_topk": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.812121,
+        "mean_recovery_fraction": 0.661465
+      },
+      "rastromed": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.751515,
+        "mean_recovery_fraction": 0.623605
+      }
+    },
+    "fast_cashout": {
+      "cases": 3,
+      "med1_baseline": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.143056,
+        "mean_recovery_fraction": 0.06474
+      },
+      "oracle_topk": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.916667,
+        "mean_recovery_fraction": 0.864731
+      },
+      "rastromed": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.916667,
+        "mean_recovery_fraction": 0.858175
+      }
+    },
+    "mixed": {
+      "cases": 4,
+      "med1_baseline": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.065679,
+        "mean_recovery_fraction": 0.102296
+      },
+      "oracle_topk": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.63359,
+        "mean_recovery_fraction": 0.540831
+      },
+      "rastromed": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.63359,
+        "mean_recovery_fraction": 0.540831
+      }
+    },
+    "pulverization": {
+      "cases": 3,
+      "med1_baseline": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.032258,
+        "mean_recovery_fraction": 0.103632
+      },
+      "oracle_topk": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.290323,
+        "mean_recovery_fraction": 0.351054
+      },
+      "rastromed": {
+        "mean_flagged_precision": 1.0,
+        "mean_flagged_recall": 0.322581,
+        "mean_recovery_fraction": 0.373421
+      }
+    }
+  },
+  "cases": [
+    {
+      "contested_cents": 1049100,
+      "fraud_accounts": 5,
+      "name": "chain-11",
+      "scenario_sha256": "008cfd72def56703acfff26d0697ff70d00207b0d7ede5e8e6ebbbaac191e707",
+      "seed": 11,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.2,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 184200,
+          "recovery_fraction": 0.175579,
+          "runtime_ms": 0.042,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 4,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.8,
+          "ni_accepted": 4,
+          "ni_issued": 5,
+          "recovered_cents": 420600,
+          "recovery_fraction": 0.400915,
+          "runtime_ms": 0.398,
+          "true_positives": 4
+        },
+        "rastromed": {
+          "flagged_accounts": 4,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.8,
+          "ni_accepted": 4,
+          "ni_issued": 5,
+          "recovered_cents": 420600,
+          "recovery_fraction": 0.400915,
+          "runtime_ms": 1.17,
+          "true_positives": 4
+        }
+      },
+      "template": "chain"
+    },
+    {
+      "contested_cents": 1499000,
+      "fraud_accounts": 5,
+      "name": "chain-7",
+      "scenario_sha256": "db81ee677d046977516bb91b24f8cba600e0dcce5b9f056a4e6c7a3050d173af",
+      "seed": 7,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.2,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 148700,
+          "recovery_fraction": 0.099199,
+          "runtime_ms": 0.042,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 5,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 5,
+          "ni_issued": 5,
+          "recovered_cents": 1277600,
+          "recovery_fraction": 0.852302,
+          "runtime_ms": 0.194,
+          "true_positives": 5
+        },
+        "rastromed": {
+          "flagged_accounts": 5,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 5,
+          "ni_issued": 5,
+          "recovered_cents": 1277600,
+          "recovery_fraction": 0.852302,
+          "runtime_ms": 1.219,
+          "true_positives": 5
+        }
+      },
+      "template": "chain"
+    },
+    {
+      "contested_cents": 386800,
+      "fraud_accounts": 4,
+      "name": "chain-42",
+      "scenario_sha256": "b9dac5740a918b0627fac4fc74051279343503052c89e2c67894eb58593cee91",
+      "seed": 42,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.25,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 22900,
+          "recovery_fraction": 0.059204,
+          "runtime_ms": 0.04,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 4,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 4,
+          "ni_issued": 4,
+          "recovered_cents": 323900,
+          "recovery_fraction": 0.837384,
+          "runtime_ms": 0.164,
+          "true_positives": 4
+        },
+        "rastromed": {
+          "flagged_accounts": 4,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 4,
+          "ni_issued": 4,
+          "recovered_cents": 323900,
+          "recovery_fraction": 0.837384,
+          "runtime_ms": 0.989,
+          "true_positives": 4
+        }
+      },
+      "template": "chain"
+    },
+    {
+      "contested_cents": 2468400,
+      "fraud_accounts": 11,
+      "name": "fanout-7",
+      "scenario_sha256": "d4f049658b15619c99d024523d17045db68dd03003217bf262f399d1a75bee42",
+      "seed": 7,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.090909,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 392000,
+          "recovery_fraction": 0.158807,
+          "runtime_ms": 0.041,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 11,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 11,
+          "ni_issued": 11,
+          "recovered_cents": 2385700,
+          "recovery_fraction": 0.966497,
+          "runtime_ms": 0.364,
+          "true_positives": 11
+        },
+        "rastromed": {
+          "flagged_accounts": 11,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 11,
+          "ni_issued": 11,
+          "recovered_cents": 2385700,
+          "recovery_fraction": 0.966497,
+          "runtime_ms": 1.965,
+          "true_positives": 11
+        }
+      },
+      "template": "fanout"
+    },
+    {
+      "contested_cents": 1588700,
+      "fraud_accounts": 10,
+      "name": "fanout-11",
+      "scenario_sha256": "d65be3cb94abb8243f8866fb7d604b75ad3595034b84545b1388be4fd4267e8d",
+      "seed": 11,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.1,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 177700,
+          "recovery_fraction": 0.111852,
+          "runtime_ms": 0.043,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 8,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.8,
+          "ni_accepted": 8,
+          "ni_issued": 10,
+          "recovered_cents": 1051000,
+          "recovery_fraction": 0.661547,
+          "runtime_ms": 0.345,
+          "true_positives": 8
+        },
+        "rastromed": {
+          "flagged_accounts": 8,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.8,
+          "ni_accepted": 8,
+          "ni_issued": 10,
+          "recovered_cents": 1051000,
+          "recovery_fraction": 0.661547,
+          "runtime_ms": 1.829,
+          "true_positives": 8
+        }
+      },
+      "template": "fanout"
+    },
+    {
+      "contested_cents": 1940500,
+      "fraud_accounts": 11,
+      "name": "fanout-42",
+      "scenario_sha256": "beb0446c5fc6185542c4c219c623eed0c793b2ca2397e197d955d611ecd7a434",
+      "seed": 42,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.090909,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 47800,
+          "recovery_fraction": 0.024633,
+          "runtime_ms": 0.045,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 7,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.636364,
+          "ni_accepted": 7,
+          "ni_issued": 10,
+          "recovered_cents": 691500,
+          "recovery_fraction": 0.356351,
+          "runtime_ms": 0.407,
+          "true_positives": 7
+        },
+        "rastromed": {
+          "flagged_accounts": 5,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.454545,
+          "ni_accepted": 5,
+          "ni_issued": 9,
+          "recovered_cents": 471100,
+          "recovery_fraction": 0.242772,
+          "runtime_ms": 1.833,
+          "true_positives": 5
+        }
+      },
+      "template": "fanout"
+    },
+    {
+      "contested_cents": 2488500,
+      "fraud_accounts": 31,
+      "name": "pulverization-7",
+      "scenario_sha256": "d92465e260dbff1e4a0d29992a99fe2dc8304810ad950efe13a963a31a3882cc",
+      "seed": 7,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.032258,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 229200,
+          "recovery_fraction": 0.092104,
+          "runtime_ms": 0.064,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 8,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.258065,
+          "ni_accepted": 8,
+          "ni_issued": 11,
+          "recovered_cents": 666500,
+          "recovery_fraction": 0.267832,
+          "runtime_ms": 0.635,
+          "true_positives": 8
+        },
+        "rastromed": {
+          "flagged_accounts": 10,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.322581,
+          "ni_accepted": 10,
+          "ni_issued": 12,
+          "recovered_cents": 815300,
+          "recovery_fraction": 0.327627,
+          "runtime_ms": 5.123,
+          "true_positives": 10
+        }
+      },
+      "template": "pulverization"
+    },
+    {
+      "contested_cents": 3400700,
+      "fraud_accounts": 31,
+      "name": "pulverization-11",
+      "scenario_sha256": "13b174196fb4bd677a1853c6a55f52125c5faa20e6bc111f921d631e6a7d4f5d",
+      "seed": 11,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.032258,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 438800,
+          "recovery_fraction": 0.129032,
+          "runtime_ms": 0.047,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 8,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.258065,
+          "ni_accepted": 8,
+          "ni_issued": 10,
+          "recovered_cents": 1184600,
+          "recovery_fraction": 0.34834,
+          "runtime_ms": 0.544,
+          "true_positives": 8
+        },
+        "rastromed": {
+          "flagged_accounts": 9,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.290323,
+          "ni_accepted": 9,
+          "ni_issued": 10,
+          "recovered_cents": 1298100,
+          "recovery_fraction": 0.381716,
+          "runtime_ms": 3.001,
+          "true_positives": 9
+        }
+      },
+      "template": "pulverization"
+    },
+    {
+      "contested_cents": 2650400,
+      "fraud_accounts": 31,
+      "name": "pulverization-42",
+      "scenario_sha256": "c860da02e5383a2205a2d44bb12568b1de8f51a630baefada66f67724f18223e",
+      "seed": 42,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.032258,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 237900,
+          "recovery_fraction": 0.08976,
+          "runtime_ms": 0.048,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 11,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.354839,
+          "ni_accepted": 11,
+          "ni_issued": 11,
+          "recovered_cents": 1158200,
+          "recovery_fraction": 0.436991,
+          "runtime_ms": 0.662,
+          "true_positives": 11
+        },
+        "rastromed": {
+          "flagged_accounts": 11,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.354839,
+          "ni_accepted": 11,
+          "ni_issued": 11,
+          "recovered_cents": 1089100,
+          "recovery_fraction": 0.410919,
+          "runtime_ms": 3.174,
+          "true_positives": 11
+        }
+      },
+      "template": "pulverization"
+    },
+    {
+      "contested_cents": 1637100,
+      "fraud_accounts": 16,
+      "name": "fast_cashout-7",
+      "scenario_sha256": "f15f6bd1b8cf5d9c017dac31a529c51914bec3c393f86ee78e81747d65d907df",
+      "seed": 7,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.0625,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 141700,
+          "recovery_fraction": 0.086555,
+          "runtime_ms": 0.043,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 12,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.75,
+          "ni_accepted": 12,
+          "ni_issued": 13,
+          "recovered_cents": 1070300,
+          "recovery_fraction": 0.653778,
+          "runtime_ms": 0.472,
+          "true_positives": 12
+        },
+        "rastromed": {
+          "flagged_accounts": 12,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.75,
+          "ni_accepted": 12,
+          "ni_issued": 13,
+          "recovered_cents": 1038100,
+          "recovery_fraction": 0.634109,
+          "runtime_ms": 2.264,
+          "true_positives": 12
+        }
+      },
+      "template": "fast_cashout"
+    },
+    {
+      "contested_cents": 610900,
+      "fraud_accounts": 6,
+      "name": "fast_cashout-11",
+      "scenario_sha256": "236d28cc93d6003d938e6ce7c2f9c2a85521d245b0445f71e0f432e271482710",
+      "seed": 11,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.166667,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 22800,
+          "recovery_fraction": 0.037322,
+          "runtime_ms": 0.041,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 6,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 6,
+          "ni_issued": 6,
+          "recovered_cents": 574500,
+          "recovery_fraction": 0.940416,
+          "runtime_ms": 0.21,
+          "true_positives": 6
+        },
+        "rastromed": {
+          "flagged_accounts": 6,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 6,
+          "ni_issued": 6,
+          "recovered_cents": 574500,
+          "recovery_fraction": 0.940416,
+          "runtime_ms": 1.187,
+          "true_positives": 6
+        }
+      },
+      "template": "fast_cashout"
+    },
+    {
+      "contested_cents": 955300,
+      "fraud_accounts": 5,
+      "name": "fast_cashout-42",
+      "scenario_sha256": "99149865514fd946228f37dc236ab7da143ef58e5b1cd686396aa67e588eb69b",
+      "seed": 42,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.2,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 67200,
+          "recovery_fraction": 0.070344,
+          "runtime_ms": 0.038,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 5,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 5,
+          "ni_issued": 5,
+          "recovered_cents": 955300,
+          "recovery_fraction": 1.0,
+          "runtime_ms": 0.156,
+          "true_positives": 5
+        },
+        "rastromed": {
+          "flagged_accounts": 5,
+          "flagged_precision": 1.0,
+          "flagged_recall": 1.0,
+          "ni_accepted": 5,
+          "ni_issued": 5,
+          "recovered_cents": 955300,
+          "recovery_fraction": 1.0,
+          "runtime_ms": 0.893,
+          "true_positives": 5
+        }
+      },
+      "template": "fast_cashout"
+    },
+    {
+      "contested_cents": 1314900,
+      "fraud_accounts": 22,
+      "name": "mixed-7",
+      "scenario_sha256": "28b9c3dfe56beb8037c62f396232b0a2087df7d247a566fe2f7eda9914be4deb",
+      "seed": 7,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.045455,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 245400,
+          "recovery_fraction": 0.18663,
+          "runtime_ms": 0.047,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 13,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.590909,
+          "ni_accepted": 13,
+          "ni_issued": 13,
+          "recovered_cents": 956900,
+          "recovery_fraction": 0.727736,
+          "runtime_ms": 0.65,
+          "true_positives": 13
+        },
+        "rastromed": {
+          "flagged_accounts": 13,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.590909,
+          "ni_accepted": 13,
+          "ni_issued": 13,
+          "recovered_cents": 956900,
+          "recovery_fraction": 0.727736,
+          "runtime_ms": 2.988,
+          "true_positives": 13
+        }
+      },
+      "template": "mixed"
+    },
+    {
+      "contested_cents": 1406200,
+      "fraud_accounts": 12,
+      "name": "mixed-11",
+      "scenario_sha256": "6f1b090e604850e95451b8296a5a1d868392ba23514082ac6d706d67d68ad45b",
+      "seed": 11,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.083333,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 84400,
+          "recovery_fraction": 0.06002,
+          "runtime_ms": 0.046,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 8,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.666667,
+          "ni_accepted": 8,
+          "ni_issued": 10,
+          "recovered_cents": 451300,
+          "recovery_fraction": 0.320936,
+          "runtime_ms": 0.413,
+          "true_positives": 8
+        },
+        "rastromed": {
+          "flagged_accounts": 8,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.666667,
+          "ni_accepted": 8,
+          "ni_issued": 10,
+          "recovered_cents": 451300,
+          "recovery_fraction": 0.320936,
+          "runtime_ms": 2.132,
+          "true_positives": 8
+        }
+      },
+      "template": "mixed"
+    },
+    {
+      "contested_cents": 607600,
+      "fraud_accounts": 16,
+      "name": "mixed-42",
+      "scenario_sha256": "bd3debd4a630a5dbb9b7d0d159f8816e92e4b65378c296ae1ca057edabb12739",
+      "seed": 42,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.0625,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 52600,
+          "recovery_fraction": 0.08657,
+          "runtime_ms": 0.047,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 9,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.5625,
+          "ni_accepted": 9,
+          "ni_issued": 11,
+          "recovered_cents": 249600,
+          "recovery_fraction": 0.410797,
+          "runtime_ms": 0.474,
+          "true_positives": 9
+        },
+        "rastromed": {
+          "flagged_accounts": 9,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.5625,
+          "ni_accepted": 9,
+          "ni_issued": 11,
+          "recovered_cents": 249600,
+          "recovery_fraction": 0.410797,
+          "runtime_ms": 2.231,
+          "true_positives": 9
+        }
+      },
+      "template": "mixed"
+    },
+    {
+      "contested_cents": 713500,
+      "fraud_accounts": 14,
+      "name": "mixed-23",
+      "scenario_sha256": "1caa8db2245f5e21a9a02abf7d16b3ad007412bac4b8618415b13c8ac0fb3bc1",
+      "seed": 23,
+      "strategies": {
+        "med1_baseline": {
+          "flagged_accounts": 1,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.071429,
+          "ni_accepted": 1,
+          "ni_issued": 1,
+          "recovered_cents": 54200,
+          "recovery_fraction": 0.075964,
+          "runtime_ms": 0.044,
+          "true_positives": 1
+        },
+        "oracle_topk": {
+          "flagged_accounts": 10,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.714286,
+          "ni_accepted": 10,
+          "ni_issued": 10,
+          "recovered_cents": 502200,
+          "recovery_fraction": 0.703854,
+          "runtime_ms": 0.412,
+          "true_positives": 10
+        },
+        "rastromed": {
+          "flagged_accounts": 10,
+          "flagged_precision": 1.0,
+          "flagged_recall": 0.714286,
+          "ni_accepted": 10,
+          "ni_issued": 10,
+          "recovered_cents": 502200,
+          "recovery_fraction": 0.703854,
+          "runtime_ms": 2.121,
+          "true_positives": 10
+        }
+      },
+      "template": "mixed"
+    }
+  ],
+  "meta": {
+    "cases_sha256": "f036243185becc71bdc65adcedb3abc1955ffdfa9b25f59178e18556c85e1df4",
+    "disclaimer": "Synthetic generator with fixed seeds; results do not generalize to real payment data. Acceptance behaviour is simulated.",
+    "metrics": {
+      "flagged_precision": "true fraud accounts among DICT-flagged accounts",
+      "flagged_recall": "flagged fraud accounts / all ground-truth fraud accounts",
+      "recovery_fraction": "recovered_cents / contested_cents (root amount)"
+    },
+    "params": {
+      "case_notify_min_expected_cents": 5000,
+      "hop_window_seconds": 3600,
+      "max_candidates": 200,
+      "max_hops": 5,
+      "max_out_per_account": 25,
+      "max_transactions": 12,
+      "min_transaction_amount": 10000,
+      "path_notify_min_cents": 5000,
+      "top_k_paths": 6,
+      "tx_monitor_min_score": 25,
+      "tx_notify_min_score": 40
+    },
+    "python": "3.13.18",
+    "sqlite": "3.45.1",
+    "synthetic": true
+  },
+  "strategies": {
+    "med1_baseline": {
+      "cases": 16,
+      "max_recovery_fraction": 0.18663,
+      "mean_flagged_precision": 1.0,
+      "mean_flagged_recall": 0.10753,
+      "mean_ni_issued": 1.0,
+      "mean_recovery_fraction": 0.096473,
+      "mean_runtime_ms": 0.045,
+      "min_recovery_fraction": 0.024633,
+      "pooled_recovery_fraction": 0.103064
+    },
+    "oracle_topk": {
+      "cases": 16,
+      "max_recovery_fraction": 1.0,
+      "mean_flagged_precision": 1.0,
+      "mean_flagged_recall": 0.711981,
+      "mean_ni_issued": 9.062,
+      "mean_recovery_fraction": 0.617855,
+      "mean_runtime_ms": 0.406,
+      "min_recovery_fraction": 0.267832,
+      "pooled_recovery_fraction": 0.563149
+    },
+    "rastromed": {
+      "cases": 16,
+      "max_recovery_fraction": 1.0,
+      "mean_flagged_precision": 1.0,
+      "mean_flagged_recall": 0.706666,
+      "mean_ni_issued": 9.062,
+      "mean_recovery_fraction": 0.61372,
+      "mean_runtime_ms": 2.132,
+      "min_recovery_fraction": 0.242772,
+      "pooled_recovery_fraction": 0.560746
+    }
+  },
+  "totals": {
+    "accounts": 544,
+    "contested_cents": 24717600,
+    "fraud_accounts": 230,
+    "fraud_edges": 230,
+    "transactions": 528
+  }
+}

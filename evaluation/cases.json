@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "description": "Fixed seeds for the synthetic RastroMED benchmark. Every case is regenerated deterministically from (template, seed); ground truth is never hand-edited.",
+  "cases": [
+    {"name": "chain-11", "template": "chain", "seed": 11},
+    {"name": "chain-7", "template": "chain", "seed": 7},
+    {"name": "chain-42", "template": "chain", "seed": 42},
+    {"name": "fanout-7", "template": "fanout", "seed": 7},
+    {"name": "fanout-11", "template": "fanout", "seed": 11},
+    {"name": "fanout-42", "template": "fanout", "seed": 42},
+    {"name": "pulverization-7", "template": "pulverization", "seed": 7},
+    {"name": "pulverization-11", "template": "pulverization", "seed": 11},
+    {"name": "pulverization-42", "template": "pulverization", "seed": 42},
+    {"name": "fast_cashout-7", "template": "fast_cashout", "seed": 7},
+    {"name": "fast_cashout-11", "template": "fast_cashout", "seed": 11},
+    {"name": "fast_cashout-42", "template": "fast_cashout", "seed": 42},
+    {"name": "mixed-7", "template": "mixed", "seed": 7},
+    {"name": "mixed-11", "template": "mixed", "seed": 11},
+    {"name": "mixed-42", "template": "mixed", "seed": 42},
+    {"name": "mixed-23", "template": "mixed", "seed": 23}
+  ]
+}

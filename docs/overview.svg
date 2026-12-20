@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="rastromed-title rastromed-desc" id="overview-root">
+<title id="rastromed-title">RastroMED</title>
+<desc id="rastromed-desc">Synthetic Pix graphs. Transparent risk scores. No human queue.</desc>
+<defs><style>
+#overview-root { color:#18312e; font-family:Arial,sans-serif; }
+#overview-root .name { font:600 16px Arial,sans-serif; fill:#18312e }
+#overview-root .detail { font:12px monospace; fill:#4f615c }
+#overview-root .eyebrow { font:12px monospace; fill:#4f615c; letter-spacing:0.06em }
+#overview-root .rule { stroke:#b5c2b7; stroke-width:1 }
+#overview-root .node { fill:#fbf9f3; stroke:#789084; stroke-width:1 }
+#overview-root .path { stroke:#789084; stroke-width:1.2; fill:none; marker-end:url(#rastromed-arrow) }
+</style>
+<marker id="rastromed-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="#789084" stroke-width="1.2"/></marker></defs>
+<rect width="1280" height="720" fill="#f4f1e9"/>
+<text x="64" y="76" class="eyebrow">ANTIFRAUD ENGINEERING / PIX RECOVERY GRAPH</text>
+<line x1="64" y1="100" x2="1216" y2="100" class="rule"/>
+<text x="64" y="176" font-family="Georgia,serif" font-size="40" fill="#18312e">RastroMED</text>
+<text x="64" y="224" class="name" font-weight="400">Follow the money past the first receiver — automatically.</text>
+<text x="64" y="272" class="detail">Synthetic Pix graphs. Transparent risk scores. No human queue.</text>
+<rect x="64" y="312" width="1152" height="232" rx="8" fill="none" stroke="#b5c2b7" stroke-dasharray="5 5"/>
+<rect x="80" y="302" width="251" height="24" fill="#f4f1e9"/>
+<text x="88" y="320" class="detail">AUTOMATED RECOVERY PIPELINE / V1</text>
+<rect x="88" y="372" width="164" height="88" rx="6" fill="#fbf9f3" stroke="#789084" stroke-width="1"/>
+<text x="104" y="404" class="name">Synthetic case</text>
+<text x="104" y="432" class="detail">seeded graph</text>
+<path class="path" d="M 254 416 H 274"/>
+<rect x="276" y="372" width="164" height="88" rx="6" fill="#fbf9f3" stroke="#789084" stroke-width="1"/>
+<text x="292" y="404" class="name">Bounded trace</text>
+<text x="292" y="432" class="detail">BFS, hop window</text>
+<path class="path" d="M 442 416 H 462"/>
+<rect x="464" y="372" width="164" height="88" rx="6" fill="#fbf9f3" stroke="#789084" stroke-width="1"/>
+<text x="480" y="404" class="name">Risk features</text>
+<text x="480" y="432" class="detail">additive score</text>
+<path class="path" d="M 630 416 H 650"/>
+<rect x="652" y="372" width="164" height="88" rx="6" fill="#fbf9f3" stroke="#789084" stroke-width="1"/>
+<text x="668" y="404" class="name">Path priority</text>
+<text x="668" y="432" class="detail">top-K by balance</text>
+<path class="path" d="M 818 416 H 838"/>
+<rect x="840" y="372" width="164" height="88" rx="6" fill="#e2ebdd" stroke="#226747" stroke-width="1.2"/>
+<text x="856" y="404" class="name">Auto policy</text>
+<text x="856" y="432" class="detail">notify / monitor</text>
+<path class="path" d="M 1006 416 H 1026"/>
+<rect x="1028" y="372" width="164" height="88" rx="6" fill="#fbf9f3" stroke="#789084" stroke-width="1"/>
+<text x="1044" y="404" class="name">Simulation</text>
+<text x="1044" y="432" class="detail">NIs + refunds</text>
+<text x="88" y="512" class="detail">Policy decides notify, monitor or dismiss from explicit thresholds — no approval, consent or human review step exists.</text>
+<text x="64" y="596" font-family="Georgia,serif" font-style="italic" font-size="28" fill="#226747">Trace past the first receiver. Prioritize what can still be recovered.</text>
+<line x1="64" y1="640" x2="1216" y2="640" class="rule"/>
+<text x="64" y="676" class="detail">No model · No network · Synthetic data only</text>
+<text x="1216" y="676" text-anchor="end" class="detail">RENAN BETIOLI / 2026</text>
+</svg>

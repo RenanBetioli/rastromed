@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="rastromed-token" content="__TOKEN__">
+<title>RastroMED — automatic Pix recovery tracing (synthetic)</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">R</span>
+    <div>
+      <h1>RastroMED</h1>
+      <p class="tagline">Automatic Pix MED 2.0-style recovery tracing · synthetic data only</p>
+    </div>
+  </div>
+  <span class="badge badge-auto">Automatic policy · no human review</span>
+</header>
+
+<main>
+  <section class="panel controls" aria-label="Run controls">
+    <div class="field">
+      <label for="template">Scenario template</label>
+      <select id="template">
+        <option value="mixed">mixed — chains, fan-out and pulverization</option>
+        <option value="chain">chain — sequential mules</option>
+        <option value="fanout">fanout — one root, many mules</option>
+        <option value="pulverization">pulverization — many small splits</option>
+        <option value="fast_cashout">fast_cashout — seconds to drain</option>
+      </select>
+    </div>
+    <div class="field field-seed">
+      <label for="seed">Seed</label>
+      <input id="seed" type="number" min="0" max="2147483647" value="7" inputmode="numeric">
+    </div>
+    <div class="field field-actions">
+      <button id="run" class="primary" type="button">Run analysis</button>
+    </div>
+    <div class="field field-history">
+      <label for="history">Past runs</label>
+      <select id="history"><option value="">—</option></select>
+    </div>
+    <p class="hint">Each run builds a deterministic synthetic scenario, traces it from the root transaction, scores risk, prioritizes recovery paths, issues infraction notifications and simulates receiver-PSP acceptance with sequential refunds. Nothing leaves this machine.</p>
+  </section>
+
+  <section id="error" class="panel error" hidden role="alert"></section>
+
+  <section id="result" hidden>
+    <section class="panel case-panel">
+      <div class="case-head">
+        <div>
+          <p class="eyebrow">Automatic case decision</p>
+          <span id="case-decision" class="decision"></span>
+        </div>
+        <p id="case-meta" class="muted"></p>
+      </div>
+      <ul id="case-reasons" class="reasons"></ul>
+      <p id="run-meta" class="muted small"></p>
+    </section>
+
+    <section id="metrics" class="metrics" aria-label="Summary metrics"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Risk ranking</h2>
+        <p class="muted small">Additive score 0–100 with visible contributions. Select a row to expand the detail.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Account</th><th>PSP</th><th class="num">Hop</th><th class="num">Score</th><th class="num">Balance</th><th>Signals</th></tr></thead>
+          <tbody id="risk-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Prioritized paths</h2>
+          <p class="muted small">Ranked by expected recoverable value after risk-adjusted acceptance and available balances.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="num">#</th><th>Decision</th><th>Chain</th><th class="num">Hops</th><th class="num">Expected</th><th class="num">Score</th></tr></thead>
+            <tbody id="paths-body"></tbody>
+          </table>
+        </div>
+        <p id="paths-note" class="muted small"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Infraction notifications</h2>
+          <p class="muted small">NI #0 is always the root transaction. Later NIs follow the selected path priority.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="num">#</th><th>Tx</th><th>Receiver</th><th class="num">Requested</th><th class="num">Score</th><th>Result</th><th class="num">Blocked</th></tr></thead>
+            <tbody id="ni-body"></tbody>
+          </table>
+        </div>
+        <p id="flagged-note" class="muted small"></p>
+      </section>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Graph view</h2>
+        <p class="muted small">Client-side SVG from the run JSON. Columns are hops from the root; edge colour shows the simulated NI outcome.</p>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="graph-scroll"><div id="graph"></div></div>
+    </section>
+
+    <section class="two-col">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Sequential refunds</h2>
+          <p class="muted small">Root first, then path priority. Each request is limited to blocked funds and to the contested amount still outstanding.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tx</th><th>Receiver</th><th class="num">Blocked</th><th class="num">Refunded</th><th class="num">Left</th><th>Outcome</th></tr></thead>
+            <tbody id="refund-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Event timeline</h2>
+          <p class="muted small">Append-only, hash-chained audit log for this run.</p>
+        </div>
+        <ol id="timeline" class="timeline"></ol>
+      </section>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <p>RastroMED is a portfolio prototype on synthetic data. It is not connected to Pix, DICT, the Brazilian Central Bank or any PSP, and every decision is automatic by design. MIT License.</p>
+</footer>
+</body>
+</html>
